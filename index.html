@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>שגרת העוגן</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;700;900&family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#fafaf8;
+  --bg2:#f0eee8;
+  --paper:#ffffff;
+  --teal:#0b7b6e;   --teal-l:rgba(11,123,110,.12); --teal-m:rgba(11,123,110,.28);
+  --pink:#7b1040;   --pink-l:rgba(123,16,64,.1);   --pink-m:rgba(123,16,64,.25);
+  --blue:#1a2566;   --blue-l:rgba(26,37,102,.1);   --blue-m:rgba(26,37,102,.25);
+  --warm:#c47820;   --warm-l:rgba(196,120,32,.1);  --warm-m:rgba(196,120,32,.2);
+  --border:#d8d4e8;
+  --ink:#7b1040;   --ink2:#1a2566;   --ink3:#8a88a8;
+  --r:16px; --rL:24px;
+}
+html,body{min-height:100vh;background:var(--bg);color:var(--ink);font-family:'Heebo',sans-serif;direction:rtl;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+
+html::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 60% 45% at 5% 5%,   rgba(11,123,110,.12) 0%,transparent 55%),
+    radial-gradient(ellipse 55% 40% at 95% 95%,  rgba(123,16,64,.1) 0%,transparent 55%),
+    radial-gradient(ellipse 50% 35% at 88% 8%,   rgba(26,37,102,.1) 0%,transparent 50%),
+    radial-gradient(ellipse 45% 40% at 10% 88%,  rgba(196,120,32,.1) 0%,transparent 50%);}
+
+.screen{display:none;flex-direction:column;min-height:100vh;padding:28px 18px 72px;position:relative;z-index:1}
+.screen.active{display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.fade{animation:fadeUp .5s ease forwards}
+
+/* ── TYPE ── */
+h1{font-family:'Frank Ruhl Libre',serif;font-size:3rem;font-weight:700;line-height:1.1;color:var(--pink)}
+h2{font-family:'Frank Ruhl Libre',serif;font-size:2.2rem;font-weight:700;line-height:1.2;color:var(--pink)}
+h3{font-size:1.4rem;font-weight:700;color:var(--pink)}
+p{font-size:1.15rem;line-height:1.85;color:var(--blue)}
+.small{font-size:.95rem;color:var(--blue)}
+.serif{font-family:'Frank Ruhl Libre',serif}
+.caption{font-size:.88rem;font-weight:700;color:var(--pink);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+
+/* ── CARDS ── */
+.card{background:var(--paper);border-radius:var(--rL);padding:22px;border:1px solid var(--border);box-shadow:0 3px 18px rgba(30,26,16,.08)}
+.card-teal{border-color:var(--teal-m);background:rgba(11,123,110,.07)}
+.card-warm{border-color:var(--warm-m);background:rgba(196,120,32,.06)}
+.card-pink{border-color:var(--pink-m);background:rgba(123,16,64,.05)}
+
+/* ── BUTTONS ── */
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;padding:18px 24px;border-radius:50px;border:none;cursor:pointer;font-family:'Frank Ruhl Libre',serif;font-size:1.2rem;font-weight:700;transition:transform .13s,box-shadow .18s;width:100%;letter-spacing:.01em}
+.btn:active{transform:scale(.97)}
+.btn-teal{background:var(--teal);color:#fff;box-shadow:0 4px 20px rgba(11,123,110,.3)}
+.btn-pink{background:var(--pink);color:#fff;box-shadow:0 4px 20px rgba(123,16,64,.28)}
+.btn-navy{background:var(--blue);color:#fff;box-shadow:0 4px 20px rgba(26,37,102,.28)}
+.btn-warm{background:var(--warm);color:#fff;box-shadow:0 4px 16px rgba(122,92,0,.28)}
+.btn-ghost{background:#f4f2fa;color:var(--blue);border:1.5px solid var(--border)}
+.btn-sm{padding:13px 22px;font-size:1.05rem;width:auto}
+.row{display:flex;gap:10px}.row .btn{flex:1}
+.back{background:none;border:none;color:var(--blue);font-family:'Heebo',sans-serif;font-size:1.05rem;cursor:pointer;padding:4px 0;margin-bottom:18px;display:flex;align-items:center;gap:6px}
+
+/* ── ANCHOR SLOT ── */
+.slot{background:var(--paper);border:2px dashed var(--border);border-radius:var(--rL);padding:20px;margin-bottom:14px;cursor:pointer;transition:all .2s}
+.slot.filled{border-style:solid}
+.slot.filled.s-teal{border-color:var(--teal);background:rgba(11,123,110,.07)}
+.slot.filled.s-pink{border-color:var(--pink);background:rgba(123,16,64,.05)}
+.slot.filled.s-blue{border-color:var(--blue);background:rgba(26,37,102,.05)}
+.slot.filled.s-teal{border-color:var(--teal);background:rgba(11,123,110,.07)}
+.slot-head{display:flex;align-items:center;gap:14px}
+.slot-ico{width:54px;height:54px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0}
+.slot-info h3{font-size:1.15rem;margin-bottom:3px}
+.slot-info .small{font-size:.92rem}
+.slot-time{font-size:.88rem;font-weight:700;margin-top:8px;padding:6px 14px;border-radius:50px;display:inline-block;background:#eeeaf8;color:var(--ink2)}
+.slot-done{width:30px;height:30px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;margin-right:auto;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:all .2s;cursor:pointer}
+.slot-done.ticked{background:var(--teal);border-color:var(--teal);color:#fff}
+
+/* ── OPTION PICKER ── */
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.opt{background:#fafafa;border:1.5px solid var(--border);border-radius:var(--rL);padding:16px 12px;cursor:pointer;text-align:center;transition:all .2s}
+.opt:active{transform:scale(.97)}
+.opt.sel{border-width:2.5px}
+.opt .o-ico{font-size:2rem;margin-bottom:8px;line-height:1}
+.opt .o-name{font-size:1rem;font-weight:700;color:var(--pink);line-height:1.3}
+.opt .o-desc{font-size:.82rem;color:var(--blue);margin-top:4px;line-height:1.35}
+
+/* ── TIME PICKER ── */
+.time-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.time-chip{padding:10px 18px;border-radius:50px;border:1.5px solid var(--border);background:var(--paper);font-family:'Heebo',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;color:var(--blue);transition:all .15s}
+.time-chip.sel{color:#fff;border-width:2px}
+
+/* ── PROGRESS ── */
+.prog-bar{height:6px;border-radius:3px;background:var(--border);margin-bottom:24px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--pink),var(--teal));transition:width .5s ease}
+
+/* ── WEEKLY CARD ── */
+.weekly-card{background:linear-gradient(145deg,var(--teal) 0%,#1a4030 100%);border-radius:var(--rL);padding:28px 22px;color:#fff;box-shadow:0 8px 36px rgba(26,37,102,.35);position:relative;overflow:hidden}
+.weekly-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 20% 20%,rgba(255,255,255,.08) 0%,transparent 60%)}
+.weekly-card>*{position:relative;z-index:1}
+.anchor-pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
+.anchor-pill .ap-ico{font-size:1.6rem;flex-shrink:0}
+.anchor-pill .ap-name{font-size:1.1rem;font-weight:700;color:#fff;line-height:1.2}
+.anchor-pill .ap-time{font-size:.88rem;color:rgba(255,255,255,.6);margin-top:2px}
+.anchor-pill .ap-check{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.3);margin-right:auto;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.88rem;cursor:pointer;transition:all .2s}
+.anchor-pill .ap-check.done{background:rgba(255,255,255,.9);color:var(--teal);border-color:transparent}
+
+/* ── DAILY VIEW ── */
+.day-header{background:var(--paper);border-radius:var(--rL);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;border:1px solid var(--border)}
+.day-header .day-name{font-family:'Frank Ruhl Libre',serif;font-size:1.6rem;font-weight:700;color:var(--pink)}
+.day-header .day-date{font-size:.95rem;color:var(--ink3)}
+.done-bar{display:flex;gap:6px;margin-top:12px}
+.done-dot{width:10px;height:10px;border-radius:50%;background:var(--border);transition:background .3s}
+.done-dot.done{background:var(--teal)}
+
+/* streak badge */
+.streak{display:inline-flex;align-items:center;gap:6px;background:var(--pink-l);border:1px solid var(--pink-m);border-radius:50px;padding:6px 14px;font-size:.95rem;font-weight:700;color:var(--pink)}
+
+@keyframes pop{0%{transform:scale(.4);opacity:0}80%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .4s cubic-bezier(.34,1.56,.64,1) forwards}
+
+textarea{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r);color:var(--ink);font-family:'Heebo',sans-serif;font-size:1.05rem;padding:14px;resize:none;transition:border-color .2s;line-height:1.7}
+textarea:focus{outline:none;border-color:var(--teal)}
+input[type=text]{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:50px;color:var(--ink);font-family:'Heebo',sans-serif;font-size:1.05rem;padding:13px 18px;transition:border-color .2s}
+input[type=text]:focus{outline:none;border-color:var(--teal)}
+</style>
+</head>
+<body>
+
+<!-- ══ HOME ══ -->
+<div id="home" class="screen active">
+  <div class="caption fade">שגרת העוגן</div>
+  <h1 class="fade" style="margin-bottom:10px">כשהכל מתערער — השגרה <span style="color:var(--teal)">מחזיקה.</span></h1>
+  <p class="fade" style="margin-bottom:6px;font-size:1.15rem">בחירום, אחד הדברים הראשונים שנפגעים הוא השגרה. ואחד הדברים החזקים ביותר שאנחנו יכולים לעשות — הוא לבנות אותה מחדש, אחד אחד.</p>
+  <div class="card card-sage fade" style="margin:20px 0 28px;padding:18px">
+    <div style="font-size:.88rem;font-weight:700;color:var(--teal);margin-bottom:8px">מה המחקר אומר</div>
+    <p style="font-size:1.05rem;line-height:1.8">לבני הגיל השלישי, <strong>שגרה יומית קבועה</strong> מגנה מפני חרדה, בדידות ותחושת חוסר שליטה — יותר מכל כלי אחר בחירום.</p>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:28px">
+    <button class="btn btn-sage fade" onclick="goTo('build')">&#127959; בנה/י את שגרת העוגן שלך</button>
+    <button class="btn btn-ghost fade" onclick="goTo('daily')" id="daily-btn" style="display:none">&#9728; שגרת היום שלי</button>
+  </div>
+  <div class="card fade" style="padding:16px;text-align:center">
+    <p style="font-size:1rem;line-height:1.7;font-style:italic;color:var(--blue)">"עוגן לא עוצר את הים —<br>הוא מונע מהסירה לסחוף."</p>
+  </div>
+</div>
+
+<!-- ══ BUILD ══ -->
+<div id="build" class="screen">
+  <button class="back" onclick="goTo('home')">חזרה &#8594;</button>
+  <div class="prog-bar"><div class="prog-fill" id="build-prog" style="width:0%"></div></div>
+  <div id="build-body"></div>
+</div>
+
+<!-- ══ DAILY ══ -->
+<div id="daily" class="screen">
+  <button class="back" onclick="goTo('home')">חזרה &#8594;</button>
+  <div id="daily-body"></div>
+</div>
+
+<!-- ══ EDIT ANCHOR ══ -->
+<div id="edit" class="screen">
+  <button class="back" onclick="cancelEdit()">חזרה &#8594;</button>
+  <div id="edit-body"></div>
+</div>
+
+<script>
+// ─── DATA ─────────────────────────────────────────────────────────────────────
+var ANCHOR_OPTIONS = [
+  {id:'coffee', ico:'&#9749;',  name:'שעת קפה/תה',    desc:'כוס חמה, שקט, ריטואל',         color:'s-teal', c:'var(--teal)'},
+  {id:'call',   ico:'&#128222;',name:'שיחת בוקר',      desc:'עם ילד/ה, חבר/ה, שכן/ה',       color:'s-pink',  c:'var(--pink)'},
+  {id:'walk',   ico:'&#127950;',name:'יציאה מהבית',    desc:'גם קצרה — חמש דקות',           color:'s-teal',  c:'var(--teal)'},
+  {id:'news',   ico:'&#128033;',name:'חדשות — זמן מוגבל', desc:'מקסימום 20 דקות, ולא לפני שינה', color:'s-blue',  c:'var(--blue)'},
+  {id:'prayer', ico:'&#127774;',name:'תפילה / מנוחה',  desc:'דקות של שקט מכוון',            color:'s-teal',  c:'var(--teal)'},
+  {id:'move',   ico:'&#129464;',name:'תנועה / התמתחות',desc:'גוף שזז — ראש שנרגע',          color:'s-teal', c:'var(--teal)'},
+  {id:'read',   ico:'&#128218;',name:'קריאה / תשבץ',   desc:'עיסוק שאינו חדשות',            color:'s-blue',  c:'var(--blue)'},
+  {id:'cook',   ico:'&#127859;',name:'בישול / אפייה',  desc:'יצירה שיש לה טעם',             color:'s-pink',  c:'var(--pink)'},
+  {id:'music',  ico:'&#127925;',name:'מוזיקה',          desc:'שיר אחד שמחזיר',               color:'s-teal',  c:'var(--teal)'},
+  {id:'custom', ico:'&#10024;', name:'משהו אחר',        desc:'משהו שחשוב לך במיוחד',         color:'s-teal', c:'var(--teal)'}
+];
+
+var TIME_SLOTS = [
+  {id:'early', label:'05:00–07:00', name:'עלות השחר'},
+  {id:'morn',  label:'07:00–09:00', name:'בוקר'},
+  {id:'late',  label:'09:00–11:00', name:'בוקר מאוחר'},
+  {id:'noon',  label:'11:00–13:00', name:'צהריים'},
+  {id:'after', label:'13:00–16:00', name:'אחה"צ'},
+  {id:'eve',   label:'16:00–19:00', name:'ערב'},
+  {id:'night', label:'19:00–21:00', name:'לילה'}
+];
+
+var DAYS_HE = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+var anchors = [];          // [{id, ico, name, time, timeLabel, color, c, custom}]
+var buildStep = 0;         // 0=intro, 1=pick, 2=time, 3=done
+var editingIdx = -1;
+var pickedOpt = null;
+var pickedTime = null;
+var customText = '';
+var streak = 0;
+var todayDone = {};        // {0:true, 1:false ...}
+
+// Load from localStorage if available
+try {
+  var saved = localStorage.getItem('itc-anchors');
+  if (saved) { anchors = JSON.parse(saved); }
+  var savedStreak = localStorage.getItem('itc-streak');
+  if (savedStreak) streak = parseInt(savedStreak)||0;
+  var savedDone = localStorage.getItem('itc-done-'+today());
+  if (savedDone) todayDone = JSON.parse(savedDone);
+} catch(e){}
+
+function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function save(){try{localStorage.setItem('itc-anchors',JSON.stringify(anchors));}catch(e){}}
+function saveDone(){try{localStorage.setItem('itc-done-'+today(),JSON.stringify(todayDone));}catch(e){}}
+
+// ─── NAV ──────────────────────────────────────────────────────────────────────
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.getElementById(id).classList.add('active');
+  document.getElementById(id).scrollTop = 0;
+  if (id === 'build') initBuild();
+  if (id === 'daily') renderDaily();
+  if (id === 'home') {
+    if (anchors.length > 0) document.getElementById('daily-btn').style.display = 'flex';
+  }
+}
+
+// ─── BUILD FLOW ───────────────────────────────────────────────────────────────
+function initBuild() {
+  buildStep = 0; pickedOpt = null; pickedTime = null; customText = '';
+  updateProg();
+  renderBuildStep();
+}
+
+function updateProg() {
+  var max = 4; // intro + pick + time + done
+  var pct = Math.round((buildStep / max) * 100);
+  var el = document.getElementById('build-prog');
+  if (el) el.style.width = pct + '%';
+}
+
+function renderBuildStep() {
+  var body = document.getElementById('build-body');
+  updateProg();
+
+  if (buildStep === 0) {
+    // Intro — how many anchors, current state
+    body.innerHTML = '<div class="fade">'
+      + '<div class="caption">מה זה עוגן?</div>'
+      + '<h2 style="margin-bottom:14px;line-height:1.3">עוגן הוא פעולה קטנה,<br>בשעה קבועה,<br>כל יום.</h2>'
+      + '<div class="card" style="margin-bottom:16px">'
+      + '<p style="font-size:1.1rem;line-height:1.85;margin-bottom:12px">לא צריך ש"תרגיש" כמו שגרה. מספיק שתהיה <strong>קבועה</strong>. המוח שלנו זקוק לנקודות זמן שהוא יכול לסמוך עליהן — גם כשהכל מסביב לא יציב.</p>'
+      + '<p style="font-size:1.1rem;line-height:1.85">נבנה יחד <strong>3 עד 4 עוגנים</strong> שמפוזרים לאורך היום.</p>'
+      + '</div>'
+      + '<div class="card" style="border-color:var(--blue-m);background:rgba(26,37,102,.05);border-radius:var(--rL);padding:16px;margin-bottom:24px">'
+      + '<div style="font-size:.88rem;font-weight:700;color:var(--teal);margin-bottom:6px">עוגנים שעובדים בחירום</div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:6px">'
+      + ['שעת קפה בוקר','שיחת ערב עם הילדים','יציאה קצרה לאוויר','תפילה / מנוחה שקטה'].map(function(t){
+          return '<span style="background:var(--bg2);padding:6px 12px;border-radius:50px;font-size:.92rem;color:var(--blue);font-weight:700">'+t+'</span>';
+        }).join('')
+      + '</div></div>'
+      + '<button class="btn btn-sage" onclick="buildStep=1;renderBuildStep()">נתחיל לבנות &#8592;</button>'
+      + '</div>';
+    return;
+  }
+
+  if (buildStep === 1) {
+    // Pick anchor type
+    var num = anchors.length + 1;
+    var optHtml = ANCHOR_OPTIONS.map(function(o,i){
+      var isSel = pickedOpt && pickedOpt.id === o.id;
+      return '<div class="opt' + (isSel?' sel" style="border-color:'+o.c+';background:rgba('+rgbOf(o.c)+',.07)"':'\"') + '" onclick="pickOpt('+i+')">'
+        + '<div class="o-ico">'+o.ico+'</div>'
+        + '<div class="o-name">'+o.name+'</div>'
+        + '<div class="o-desc">'+o.desc+'</div>'
+        + '</div>';
+    }).join('');
+    body.innerHTML = '<div class="fade">'
+      + '<div class="caption">עוגן ' + num + ' מתוך 3–4</div>'
+      + '<h2 style="margin-bottom:6px;line-height:1.3">איזו פעולה<br>בוחר/ת?</h2>'
+      + '<p style="margin-bottom:14px;font-size:1.05rem">בחר/י פעולה שאוהב/ת — גם אם עכשיו קשה לעשות אותה.</p>'
+      + '<div class="opt-grid">'+optHtml+'</div>'
+      + (pickedOpt && pickedOpt.id === 'custom'
+          ? '<div style="margin-top:8px"><input type="text" id="custom-input" placeholder="כתוב/י כאן..." value="'+customText+'" oninput="customText=this.value"/></div>'
+          : '')
+      + '<div id="opt-next" style="display:'+(pickedOpt?'block':'none')+';margin-top:16px">'
+      + '<button class="btn btn-sage" onclick="buildStep=2;renderBuildStep()">הבא &#8592;</button>'
+      + '</div></div>';
+    return;
+  }
+
+  if (buildStep === 2) {
+    // Pick time
+    var chipHtml = TIME_SLOTS.map(function(ts){
+      var isSel = pickedTime === ts.id;
+      return '<div class="time-chip'+(isSel?' sel" style="background:var(--teal);border-color:var(--teal);color:#fff"':'\"')
+        + '" onclick="pickTime(\''+ts.id+'\')">'
+        + ts.name + '<br><span style="font-weight:400;opacity:.7">'+ts.label+'</span>'
+        + '</div>';
+    }).join('');
+    body.innerHTML = '<div class="fade">'
+      + '<div class="caption">מתי?</div>'
+      + '<h2 style="margin-bottom:6px">באיזו שעה<br>רוצה/ת לקבוע אותו?</h2>'
+      + '<p style="margin-bottom:16px;font-size:1.05rem">בחר/י שעה ריאלית — לא אידיאלית. שעה שתוכל/י לקיים אותה גם ביום קשה.</p>'
+      + '<div class="time-row">'+chipHtml+'</div>'
+      + '<div id="time-next" style="display:'+(pickedTime?'block':'none')+';margin-top:16px">'
+      + '<button class="btn btn-sage" onclick="saveAnchor()">שמור/י עוגן זה &#8592;</button>'
+      + '</div></div>';
+    return;
+  }
+
+  if (buildStep === 3) {
+    // Summary after saving
+    var slotHtml = anchors.map(function(a,i){
+      return '<div class="slot filled '+a.color+'" style="cursor:pointer" onclick="startEdit('+i+')">'
+        + '<div class="slot-head">'
+        + '<div class="slot-ico" style="background:rgba('+rgbOf(a.c)+',.12)">'+a.ico+'</div>'
+        + '<div class="slot-info"><h3>'+a.name+'</h3><span class="small">'+a.timeLabel+'</span></div>'
+        + '</div></div>';
+    }).join('');
+    var canAdd = anchors.length < 4;
+    body.innerHTML = '<div class="fade">'
+      + '<div class="caption">העוגנים שלך</div>'
+      + '<h2 style="margin-bottom:16px">כל הכבוד.<br>' + getEncouragement(anchors.length) + '</h2>'
+      + slotHtml
+      + (canAdd
+          ? '<button class="btn btn-ghost" style="margin-bottom:12px" onclick="addAnother()">&#43; הוסף/י עוגן נוסף</button>'
+          : '')
+      + '<button class="btn btn-sage" onclick="finishBuild()">אני מוכן/ה — לשגרת היום &#8592;</button>'
+      + '</div>';
+    return;
+  }
+}
+
+function getEncouragement(n) {
+  if (n === 1) return 'עוגן אחד — זה התחלה.';
+  if (n === 2) return 'שני עוגנים — זה מסגרת.';
+  if (n === 3) return 'שלושה עוגנים — זו שגרה.';
+  return 'ארבעה עוגנים — זו חוכמה.';
+}
+
+function rgbOf(cssVar) {
+  var map = {
+    'var(--teal)':'45,99,72','var(--pink)':'122,40,64',
+    'var(--blue)':'30,45,90','var(--warm)':'122,88,0'
+  };
+  return map[cssVar] || '45,99,72';
+}
+
+function pickOpt(i) {
+  pickedOpt = ANCHOR_OPTIONS[i];
+  renderBuildStep();
+}
+
+function pickTime(id) {
+  pickedTime = id;
+  var ts = TIME_SLOTS.find(function(t){return t.id===id;});
+  var nextEl = document.getElementById('time-next');
+  if (nextEl) nextEl.style.display = 'block';
+  // re-render chips
+  renderBuildStep();
+}
+
+function saveAnchor() {
+  if (!pickedOpt || !pickedTime) return;
+  var ts = TIME_SLOTS.find(function(t){return t.id===pickedTime;});
+  var name = (pickedOpt.id === 'custom' && customText.trim())
+    ? customText.trim() : pickedOpt.name;
+  anchors.push({
+    id: pickedOpt.id === 'custom' ? 'custom-'+Date.now() : pickedOpt.id,
+    ico: pickedOpt.ico, name: name,
+    time: pickedTime, timeLabel: ts.name + ' · ' + ts.label,
+    color: pickedOpt.color, c: pickedOpt.c
+  });
+  save();
+  pickedOpt = null; pickedTime = null; customText = '';
+  buildStep = 3;
+  renderBuildStep();
+}
+
+function addAnother() {
+  pickedOpt = null; pickedTime = null; customText = '';
+  buildStep = 1;
+  renderBuildStep();
+}
+
+function finishBuild() {
+  goTo('daily');
+  document.getElementById('daily-btn').style.display = 'flex';
+}
+
+// ─── EDIT ─────────────────────────────────────────────────────────────────────
+function startEdit(idx) {
+  editingIdx = idx;
+  goTo('edit');
+  renderEdit();
+}
+
+function cancelEdit() {
+  goTo('build');
+  buildStep = 3;
+  renderBuildStep();
+}
+
+function renderEdit() {
+  var a = anchors[editingIdx];
+  var body = document.getElementById('edit-body');
+  body.innerHTML = '<div class="fade">'
+    + '<div class="caption">עריכת עוגן</div>'
+    + '<h2 style="margin-bottom:20px">עדכן/י את<br>"'+a.name+'"</h2>'
+    + '<div class="card" style="margin-bottom:16px">'
+    + '<div style="font-size:.88rem;font-weight:700;color:var(--ink3);margin-bottom:10px">שם העוגן</div>'
+    + '<input type="text" id="edit-name" value="'+a.name+'" style="margin-bottom:16px"/>'
+    + '<div style="font-size:.88rem;font-weight:700;color:var(--ink3);margin-bottom:10px">שעה</div>'
+    + '<div class="time-row">'
+    + TIME_SLOTS.map(function(ts){
+        var isSel = a.time === ts.id;
+        return '<div class="time-chip'+(isSel?' sel" style="background:var(--teal);border-color:var(--teal);color:#fff"':'\"')
+          + '" onclick="editTime(\''+ts.id+'\')">'
+          + ts.name + '<br><span style="font-weight:400;opacity:.7">'+ts.label+'</span>'
+          + '</div>';
+      }).join('')
+    + '</div></div>'
+    + '<div class="row" style="margin-top:8px">'
+    + '<button class="btn btn-ghost btn-sm" onclick="removeAnchor('+editingIdx+')">&#128465; מחק/י</button>'
+    + '<button class="btn btn-sage btn-sm" onclick="saveEdit()">שמור/י &#8592;</button>'
+    + '</div></div>';
+}
+
+function editTime(id) {
+  anchors[editingIdx].time = id;
+  var ts = TIME_SLOTS.find(function(t){return t.id===id;});
+  anchors[editingIdx].timeLabel = ts.name + ' · ' + ts.label;
+  renderEdit();
+}
+
+function saveEdit() {
+  var nameEl = document.getElementById('edit-name');
+  if (nameEl && nameEl.value.trim()) anchors[editingIdx].name = nameEl.value.trim();
+  save(); cancelEdit();
+}
+
+function removeAnchor(idx) {
+  anchors.splice(idx, 1);
+  save(); cancelEdit();
+}
+
+// ─── DAILY VIEW ───────────────────────────────────────────────────────────────
+function renderDaily() {
+  var body = document.getElementById('daily-body');
+  var d = new Date();
+  var dayName = DAYS_HE[d.getDay()];
+  var dateStr = d.getDate() + '/' + (d.getMonth()+1) + '/' + d.getFullYear();
+  var doneCount = anchors.filter(function(_,i){return todayDone[i];}).length;
+  var total = anchors.length;
+  var pct = total > 0 ? Math.round((doneCount/total)*100) : 0;
+
+  var pillsHtml = anchors.map(function(a, i) {
+    var done = !!todayDone[i];
+    return '<div class="anchor-pill">'
+      + '<div class="ap-ico">'+a.ico+'</div>'
+      + '<div style="flex:1"><div class="ap-name">'+a.name+'</div>'
+      + '<div class="ap-time">'+a.timeLabel+'</div></div>'
+      + '<div class="ap-check'+(done?' done':'')+ '" onclick="tickAnchor('+i+')">'+(done?'&#10003;':'')+'</div>'
+      + '</div>';
+  }).join('');
+
+  body.innerHTML = '<div class="fade">'
+    + '<div class="day-header">'
+    + '<div><div class="day-name">יום '+dayName+'</div><div class="day-date">'+dateStr+'</div></div>'
+    + (streak > 0 ? '<div class="streak">&#128293; '+streak+' ימים ברצף</div>' : '')
+    + '</div>'
+    + '<div class="weekly-card" style="margin-bottom:20px">'
+    + '<div style="font-size:.82rem;font-weight:700;color:rgba(255,255,255,.55);letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px">העוגנים שלי להיום</div>'
+    + pillsHtml
+    + '<div style="margin-top:14px">'
+    + '<div style="display:flex;justify-content:space-between;font-size:.9rem;color:rgba(255,255,255,.6);margin-bottom:6px"><span>הושלמו</span><span>'+doneCount+' / '+total+'</span></div>'
+    + '<div style="height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden"><div style="height:100%;border-radius:3px;background:rgba(255,255,255,.7);width:'+pct+'%;transition:width .5s"></div></div>'
+    + '</div></div>'
+    + (doneCount === total && total > 0
+        ? '<div class="card" style="text-align:center;margin-bottom:16px;border-color:var(--warm-m);background:var(--warm-l)">'
+          + '<div style="font-size:2.5rem;margin-bottom:8px" class="pop">&#127775;</div>'
+          + '<h3 style="margin-bottom:6px">השלמת/ת את כל העוגנים!</h3>'
+          + '<p style="font-size:1.05rem">היום הזה הייתה שגרה. יש לך כוח.</p>'
+          + '</div>' : '')
+    + '<div class="card card-pink" style="margin-bottom:16px;padding:16px">'
+    + '<div style="font-size:.88rem;font-weight:700;color:var(--pink);margin-bottom:8px">&#128218; כוח היום</div>'
+    + '<p style="font-size:1.1rem;line-height:1.8">'+getDailyStrength()+'</p>'
+    + '</div>'
+    + '<div style="display:flex;gap:10px;margin-top:8px">'
+    + '<button class="btn btn-ghost btn-sm" onclick="buildStep=3;goTo(\'build\')">&#9998; ערוך/י עוגנים</button>'
+    + '<button class="btn btn-sage btn-sm" onclick="shareCard()">&#128247; שמור/י כרטיס</button>'
+    + '</div></div>';
+}
+
+var STRENGTHS = [
+  'שעה אחת אחר שעה. זו ההצלחה של היום.',
+  'גם עשייה קטנה אחת היום שווה הרבה.',
+  'כל עוגן שקיימת/ת — הוא ניצחון שקט.',
+  'השגרה אינה שגרתית — היא עוצמה.',
+  'להחזיק שגרה בזמן כזה — זה חוסן אמיתי.'
+];
+function getDailyStrength(){return STRENGTHS[new Date().getDate() % STRENGTHS.length];}
+
+function tickAnchor(i) {
+  todayDone[i] = !todayDone[i];
+  // check if all done — update streak
+  var allDone = anchors.every(function(_,idx){return todayDone[idx];});
+  if (allDone) {
+    streak++;
+    try{localStorage.setItem('itc-streak', streak);}catch(e){}
+  }
+  saveDone();
+  renderDaily();
+}
+
+function shareCard() {
+  var text = '&#127775; שגרת העוגן שלי — ' + new Date().toLocaleDateString('he-IL') + '\n\n';
+  anchors.forEach(function(a,i){
+    text += (todayDone[i]?'&#10003; ':'&#9675; ') + a.name + ' · ' + a.timeLabel + '\n';
+  });
+  text += '\nהקואליציה הישראלית לטראומה | *5486';
+  if (navigator.share) {
+    navigator.share({text:text}).catch(function(){});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(function(){alert('הועתק — אפשר להדביק בכל מקום');});
+  }
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+if (anchors.length > 0) {
+  document.getElementById('daily-btn').style.display = 'flex';
+}
+</script>
+</body>
+</html>
